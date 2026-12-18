@@ -23,3 +23,7 @@ __pycache__/
 logs/
 wandb/
 outputs/
+
+# Pioneer: local data, server copies and the sparse checkout of WATonomous/humanoid (not part of this repo)
+pioneer_data/
+pioneer_model/

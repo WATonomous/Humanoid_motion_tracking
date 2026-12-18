@@ -1,0 +1,10 @@
+# @package task
+# Adapt/Finetune: four-second torso XY displacement plus absolute torso Z.
+reward:
+  tracking:
+    root_pos:
+      _target_: mimic_lite.windowed_root_displacement_exp
+      history_steps: [200]
+termination:
+  root_pos_error:
+    is_timeout: true

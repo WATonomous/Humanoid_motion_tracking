@@ -1,0 +1,3 @@
+# @package task.command
+defaults:
+- /task/motion/pioneer/mixture_no_one_leg

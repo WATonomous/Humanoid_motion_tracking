@@ -1,0 +1,49 @@
+# @package task.command
+# Pioneer copy of g1/mixture.yaml minus sonic_strict_one_leg (list not public).
+# Every dataset is a local G1->Pioneer conversion (any4hdmi/scripts/prepare_pioneer_data.sh).
+windowed_next_window_device: current
+windowed_pin_window_load: true
+motion_cfgs:
+  # generic
+  lafan:
+    path: "pioneer/data/lafan"
+    weight: 0.2
+    full_motion: true
+  style100:
+    path: "pioneer/data/100style"
+    weight: 0.2
+    full_motion: true
+  sonic:
+    path: "pioneer/data/sonic"
+    filenames_path: limmt/passed/filenames.txt
+    weight: 0.3
+    full_motion: true
+    shard: true
+  # ground
+  ground_motion:
+    path: "pioneer/data/ground-motions"
+    weight: 0.05
+    full_motion: true
+  # dynamic
+  amass_hard:
+    path: "pioneer/data/amass-hard"
+    filenames_path: views/train_dynamic.txt
+    weight: 0.025
+    full_motion: true
+  extreme:
+    path: "pioneer/data/extreme-motions"
+    weight: 0.025
+    full_motion: true
+  extreme_demo:
+    path: "pioneer/data/extreme-demo"
+    weight: 0.025
+    full_motion: true
+  high_dynamic_sequences:
+    path: "pioneer/data/high-dynamic-sequences"
+    weight: 0.025
+    full_motion: true
+  # pico
+  real_pico:
+    path: "pioneer/data/real-pico"
+    weight: 0.05
+    full_motion: true

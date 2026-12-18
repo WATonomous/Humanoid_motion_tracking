@@ -1,0 +1,7 @@
+# @package task.command
+# Small smoke-test set (loads in seconds, unlike the full mixture).
+motion_cfgs:
+  lafan:
+    path: "pioneer/data/lafan"
+    weight: 1.0
+    full_motion: true

@@ -1,0 +1,95 @@
+# @package task
+# Pioneer body mapping (G1 role -> Pioneer body):
+#   pelvis -> base_link, torso_link -> torso, hip_yaw_link -> [lr]_thigh,
+#   knee_link -> [lr]_shank_foot, toe/ankle_roll_link -> [lr]_foot,
+#   shoulder_yaw_link -> [lr]_arm_link3, elbow_link -> [lr]_arm_link4,
+#   wrist_yaw_link / palm_link -> [lr]_hand_H
+name: PioneerTrackBase
+shared:
+  root_body_name: base_link
+  anchor_body_name: base_link
+  reward_root_body_name: torso
+  termination_root_body_name: torso
+  obs_body_names:
+  - base_link
+  - '[lr]_shank_foot'
+  - '[lr]_foot'
+  - '[lr]_arm_link3'
+  - '[lr]_arm_link4'
+  - '[lr]_hand_H'
+  tracking_body_names: &bodies
+  - base_link
+  - torso
+  - '[lr]_thigh'
+  - '[lr]_shank_foot'
+  - '[lr]_foot'
+  - '[lr]_arm_link3'
+  - '[lr]_arm_link4'
+  - '[lr]_hand_H'
+  reward_body_names: *bodies
+  motion_body_names: *bodies
+  tracking_joint_names:
+  - .*
+  reward_joint_names:   # G1 recipe leaves ankles out of joint rewards
+  - waist_yaw
+  - Hip_.*
+  - Knee_.*
+  - '[lr]_.*'
+  arm_keypoint_body_names:
+  - '[lr]_arm_link3'
+  - '[lr]_arm_link4'
+  - '[lr]_hand_H'
+  feet_body_names:
+  - l_foot
+  - r_foot
+  toe_body_names: null
+  feet_metric_body_names: '[lr]_foot'
+robot:
+  name: mlite-pioneer
+input:
+  action:
+    action_scaling:   # 0.25 * effort / kp with the team's motors (mimic_lite/assets/pioneer.py)
+      Hip_F_.*: 0.28
+      Knee_.*: 0.28
+      Hip_A_.*: 0.2
+      Hip_R_.*: 0.2
+      Ankle_P_.*: 0.45
+      Ankle_R_.*: 0.45
+      waist_yaw: 0.1
+      '[lr]_shoulder_pitch': 0.33
+      '[lr]_shoulder_roll': 0.33
+      '[lr]_upper_arm_yaw': 0.14
+      '[lr]_elbow': 0.14
+      '[lr]_forearm_roll': 0.14
+      '[lr]_wrist_dev': 0.1
+      '[lr]_wrist_flex': 0.1
+reward:
+  loco:
+    feet_air_time: {}
+randomization:
+  perturb_body_materials:
+    body_names:
+    - '[lr]_foot'
+    - '[lr]_hand_H'
+    static_friction_range: [0.3, 1.6]
+    dynamic_friction_range: [0.3, 1.2]
+    restitution_range: [0.0, 0.5]
+    solref_time_constant_range: [0.015, 0.03]
+    solref_dampratio_range: [0.5, 2.0]
+    homogeneous: true
+  perturb_body_mass:
+    base_link: [0.9, 1.1]
+    torso: [0.9, 1.1]
+  perturb_body_com:
+    base_link|torso: [-0.03, 0.03]
+  actuator_params:
+    stiffness_range:
+      '[lr]_.*': [0.9, 1.1]
+      waist_yaw|Hip_.*|Knee_.*|Ankle_.*: [0.8, 1.2]
+    damping_range:
+      '[lr]_.*': [0.9, 1.1]
+      waist_yaw|Hip_.*|Knee_.*|Ankle_.*: [0.8, 1.2]
+    armature_range:
+      .*: [0.75, 1.25]
+    friction_range:
+      .*: [0.05, 0.25]
