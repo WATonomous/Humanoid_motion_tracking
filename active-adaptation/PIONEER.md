@@ -27,6 +27,7 @@ and `pioneer/model/meshes/`. To make a new archive: `bash pioneer/pack_data.sh`,
 | `g1_to_pioneer.py` | retargets motions G1 -> Pioneer (G1 FK, then GMR IK) | a G1 any4hdmi dataset | a Pioneer any4hdmi dataset | MimicLite's motions are G1's |
 | `prepare_pioneer_data.sh` | downloads MimicLite's G1 datasets and runs `g1_to_pioneer.py` on each (run in an any4hdmi checkout) | HF `elijahgalahad/any4hdmi-g1-*` + local SEED conversion | the 9 datasets in `pioneer/data/` | rebuilds the training data |
 | `pack_data.sh` | packs / unpacks the files git doesn't hold | `pioneer/data/`, `pioneer/model/meshes/` | `pioneer/pioneer_data.tar.zst` | share them via Hugging Face |
+| `view_motion.py` | plays a trained policy on a motion in the viser web viewer; with no argument it shows a menu of `pioneer/data` | a Pioneer any4hdmi `.npz` motion (`qpos`, frames x 34), a search word, or nothing + a checkpoint (default: newest `outputs/pioneer_v1_1_*` finetune) | a browser page (URL printed) | see how a policy tracks a specific motion |
 
 Model chain: URDF -> `make_gmr_input.py` -> `build_pioneer_model.py` -> `pioneer_shift_root.py <in> <out> 0.847917`
 -> `set_leg_limits.py` -> `pioneer/model/pioneer_pelvis.xml`.
@@ -56,3 +57,25 @@ backend=mjlab task.num_envs=64 total_iters=3 wandb.mode=disabled`.
 
 The first run builds an FK cache in `.cache/motion/` (about 15 GB for SEED, heavy on a hard drive): on a desktop
 machine set `ANY4HDMI_CACHE_BUILD_WRITE_BUFFER_BYTES=1073741824` and run under `nice`.
+
+## View a policy on a motion
+
+```bash
+uv --project venv/mjlab run python pioneer/view_motion.py                   # menu: pick a folder of pioneer/data, then a motion
+uv --project venv/mjlab run python pioneer/view_motion.py sprint            # search pioneer/data by name
+uv --project venv/mjlab run python pioneer/view_motion.py path/to/clip.npz  # any Pioneer motion file
+```
+
+Ctrl+C closes the viewer and goes back to the menu. The frame rate comes from the clip's dataset `manifest.json`.
+Drift resets (the torso 0.4 m off the motion's path) are off; `--drift-reset` puts them back. Options: `--checkpoint`,
+`--fps`, plus any `key=value` Hydra override. G1 motions need `g1_to_pioneer.py` first.
+
+## Trained policy
+
+The final policy of the PC run `outputs/pioneer_v1_1_1219_0143` (MimicLite v1.1, `mixture_pc`, 4096 envs) is in the
+Hugging Face dataset, with its `cfg.yaml`:
+
+```bash
+hf download JasonLiang123/pioneer-mimiclite-data --repo-type dataset --include "checkpoints/*" --local-dir pioneer
+uv --project venv/mjlab run python pioneer/view_motion.py --checkpoint pioneer/checkpoints/pioneer_v1_1_1219_0143/checkpoint_2000.pt
+```
